@@ -3,17 +3,17 @@ module github.com/vulsio/go-cpe-dictionary
 go 1.27
 
 require (
-	github.com/alicebob/miniredis/v2 v2.40.0
+	github.com/alicebob/miniredis/v2 v2.41.0
 	github.com/cenkalti/backoff v2.2.1+incompatible
 	github.com/cheggaaa/pb/v3 v3.3.0
 	github.com/glebarez/sqlite v1.11.0
 	github.com/go-redis/redis/v8 v8.11.5
 	github.com/google/go-cmp v0.7.0
-	github.com/hbollon/go-edlib v1.7.0
+	github.com/hbollon/go-edlib v1.8.0
 	github.com/inconshreveable/log15 v3.0.0-testing.5+incompatible
-	github.com/klauspost/compress v1.20.3
+	github.com/klauspost/compress v1.20.5
 	github.com/knqyf263/go-cpe v0.0.0-20201213041631-54f6ab28673f
-	github.com/labstack/echo/v4 v4.16.3
+	github.com/labstack/echo/v4 v4.16.6
 	github.com/mitchellh/go-homedir v1.1.0
 	github.com/opencontainers/image-spec v1.1.1
 	github.com/spf13/cobra v1.10.2
