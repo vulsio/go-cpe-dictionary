@@ -1,7 +1,9 @@
 package models
 
 import (
+	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/knqyf263/go-cpe/common"
 	"github.com/knqyf263/go-cpe/naming"
@@ -101,20 +103,20 @@ func ConvertToModels(cpes []FetchedCPE, fetchType FetchType, deprecated bool) []
 				}
 				resChan <- &CategorizedCpe{
 					FetchType:       fetchType,
-					Title:           cpe.Title,
-					CpeURI:          naming.BindToURI(wfn),
-					CpeFS:           naming.BindToFS(wfn),
-					Part:            wfn.GetString(common.AttributePart),
-					Vendor:          wfn.GetString(common.AttributeVendor),
-					Product:         wfn.GetString(common.AttributeProduct),
-					Version:         wfn.GetString(common.AttributeVersion),
-					Update:          wfn.GetString(common.AttributeUpdate),
-					Edition:         wfn.GetString(common.AttributeEdition),
-					Language:        wfn.GetString(common.AttributeLanguage),
-					SoftwareEdition: wfn.GetString(common.AttributeSwEdition),
-					TargetSoftware:  wfn.GetString(common.AttributeTargetSw),
-					TargetHardware:  wfn.GetString(common.AttributeTargetHw),
-					Other:           wfn.GetString(common.AttributeOther),
+					Title:           sanitizeUTF8(cpe.Title),
+					CpeURI:          sanitizeUTF8(naming.BindToURI(wfn)),
+					CpeFS:           sanitizeUTF8(naming.BindToFS(wfn)),
+					Part:            sanitizeUTF8(wfn.GetString(common.AttributePart)),
+					Vendor:          sanitizeUTF8(wfn.GetString(common.AttributeVendor)),
+					Product:         sanitizeUTF8(wfn.GetString(common.AttributeProduct)),
+					Version:         sanitizeUTF8(wfn.GetString(common.AttributeVersion)),
+					Update:          sanitizeUTF8(wfn.GetString(common.AttributeUpdate)),
+					Edition:         sanitizeUTF8(wfn.GetString(common.AttributeEdition)),
+					Language:        sanitizeUTF8(wfn.GetString(common.AttributeLanguage)),
+					SoftwareEdition: sanitizeUTF8(wfn.GetString(common.AttributeSwEdition)),
+					TargetSoftware:  sanitizeUTF8(wfn.GetString(common.AttributeTargetSw)),
+					TargetHardware:  sanitizeUTF8(wfn.GetString(common.AttributeTargetHw)),
+					Other:           sanitizeUTF8(wfn.GetString(common.AttributeOther)),
 					Deprecated:      deprecated,
 				}
 			}
@@ -129,6 +131,18 @@ func ConvertToModels(cpes []FetchedCPE, fetchType FetchType, deprecated bool) []
 		}
 	}
 	return converted
+}
+
+// sanitizeUTF8 replaces invalid UTF-8 bytes with the Unicode replacement
+// character. go-cpe binds non-ASCII CPE attributes byte by byte, so an escaped
+// byte can end up next to a backslash (for example 0x5c 0xc3 0x5c 0xa9 for
+// "é"); PostgreSQL rejects such a value for a UTF8 column, which aborts the
+// whole insert batch.
+func sanitizeUTF8(s string) string {
+	if utf8.ValidString(s) {
+		return s
+	}
+	return strings.ToValidUTF8(s, string(utf8.RuneError))
 }
 
 // VendorProduct :
